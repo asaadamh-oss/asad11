@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}نظام الخياطة{% endblock %}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- TomSelect -->
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0f766e', // Emerald 700
+                        secondary: '#334155', // Slate 700
+                        accent: '#eab308', // Yellow 500
+                    }
+                }
+            },
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Modern Custom Button Styling */
+        .custom-button {
+            position: relative;
+            padding: 12px 24px;
+            /* Adjusted padding for better fit */
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            overflow: hidden;
+            font-family: 'Cairo', sans-serif;
+            /* Use Cairo to match theme */
+            isolation: isolate;
+        }
+
+        .button-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            transition: transform 0.2s ease;
+        }
+
+        .button-background {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #6366f1 100%);
+            transition: all 0.3s ease;
+        }
+
+        .button-icon {
+            display: inline-flex;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Hover effects */
+        .custom-button:hover .button-content {
+            transform: translateY(-1px);
+        }
+
+        .custom-button:hover .button-icon {
+            transform: translateX(-4px);
+            /* Moved left for RTL */
+        }
+
+        .custom-button:hover .button-background {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        /* Active effects */
+        .custom-button:active .button-content {
+            transform: translateY(1px);
+        }
+
+        .custom-button:active .button-background {
+            transform: scale(0.98);
+            filter: brightness(0.95);
+        }
+
+        /* Focus styles */
+        .custom-button:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
+        }
+
+        /* Add subtle shadow */
+        .custom-button {
+            box-shadow:
+                0 2px 4px rgba(79, 70, 229, 0.1),
+                0 4px 8px rgba(79, 70, 229, 0.1),
+                0 -1px 2px rgba(79, 70, 229, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .custom-button:hover {
+            box-shadow:
+                0 4px 8px rgba(79, 70, 229, 0.2),
+                0 8px 16px rgba(79, 70, 229, 0.2),
+                0 -2px 4px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Optional: Add a subtle shine effect */
+        @keyframes shine {
+            from {
+                transform: translateX(100%) rotate(45deg);
+                /* Adjusted direction for RTL */
+            }
+
+            to {
+                transform: translateX(-100%) rotate(45deg);
+            }
+        }
+
+        .custom-button::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right,
+                    transparent,
+                    rgba(255, 255, 255, 0.1),
+                    transparent);
+            transform: translateX(100%) rotate(45deg);
+            /* Start off-screen */
+            z-index: 1;
+        }
+
+        .custom-button:hover::after {
+            animation: shine 1s ease;
+        }
+
+        /* Cancel Button Variant (Fiery Orange) */
+        .custom-button.cancel .button-background {
+            background: linear-gradient(135deg, #ea580c 0%, #f97316 50%, #fb923c 100%);
+        }
+
+        .custom-button.cancel:focus-visible {
+            outline: 2px solid #f97316;
+        }
+
+        .custom-button.cancel {
+            box-shadow:
+                0 2px 4px rgba(249, 115, 22, 0.1),
+                0 4px 8px rgba(249, 115, 22, 0.1),
+                0 -1px 2px rgba(249, 115, 22, 0.05);
+        }
+
+        .custom-button.cancel:hover {
+            box-shadow:
+                0 4px 8px rgba(249, 115, 22, 0.2),
+                0 8px 16px rgba(249, 115, 22, 0.2),
+                0 -2px 4px rgba(249, 115, 22, 0.1);
+        }
+
+        /* Action Button Design (Add Order/Customer) */
+        .action-button {
+            font-size: 17px;
+            font-weight: bold;
+            border: 0px;
+            color: white;
+            background-color: #1877f2;
+            padding: 0.5rem 2rem;
+            border-radius: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            /* Added for alignment */
+            align-items: center;
+            /* Added for alignment */
+            justify-content: center;
+            /* Added for alignment */
+            text-decoration: none;
+            /* Ensure no underline for links */
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            background-image: linear-gradient(90deg,
+                    #B799FF 0%,
+                    #ACBCFF 50%,
+                    #AEE2FF 75%,
+                    #E6FFFD 100%);
+            color: black;
+            animation: slide 10s linear infinite;
+        }
+
+        @keyframes slide {
+            100% {
+                background-position: 50rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-200 transition-colors duration-200">
+
+    {% if current_user.is_authenticated %}
+    <div class="flex h-screen overflow-hidden bg-gray-900">
+        <!-- Sidebar (Desktop Only) -->
+        <aside id="sidebar"
+            class="w-64 bg-gray-800 shadow-lg hidden md:block flex-shrink-0 z-20 h-full transition-colors duration-200">
+            <div class="p-6 flex items-center justify-center border-b border-gray-700">
+                <i class="fa-solid fa-scissors text-3xl text-primary mr-2"></i>
+                <h1 class="text-2xl font-bold text-primary">إبرة وخيط</h1>
+            </div>
+            <nav class="mt-6 flex flex-col h-[calc(100%-88px)] justify-between">
+                <div>
+                    <!-- Navigation Links -->
+                    <a href="{{ url_for('main.index') }}"
+                        class="flex items-center py-3 px-6 text-gray-400 hover:bg-gray-700 hover:text-primary transition-colors {% if request.endpoint == 'main.index' %}bg-gray-700 text-primary border-r-4 border-primary{% endif %}">
+                        <i class="fa-solid fa-gauge ml-3 w-5 text-center"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                    <a href="{{ url_for('customers.index') }}"
+                        class="flex items-center py-3 px-6 text-gray-400 hover:bg-gray-700 hover:text-primary transition-colors {% if request.endpoint == 'customers.index' %}bg-gray-700 text-primary border-r-4 border-primary{% endif %}">
+                        <i class="fa-solid fa-users ml-3 w-5 text-center"></i>
+                        <span>الزبائن</span>
+                    </a>
+                    <a href="{{ url_for('orders.index') }}"
+                        class="flex items-center py-3 px-6 text-gray-400 hover:bg-gray-700 hover:text-primary transition-colors {% if request.endpoint == 'orders.index' %}bg-gray-700 text-primary border-r-4 border-primary{% endif %}">
+                        <i class="fa-solid fa-tape ml-3 w-5 text-center"></i>
+                        <span>طلبات الخياطة</span>
+                    </a>
+                    <a href="{{ url_for('sales.index') }}"
+                        class="flex items-center py-3 px-6 text-gray-400 hover:bg-gray-700 hover:text-primary transition-colors {% if 'sales.' in request.endpoint %}bg-gray-700 text-primary border-r-4 border-primary{% endif %}">
+                        <i class="fa-solid fa-cash-register ml-3 w-5 text-center"></i>
+                        <span>سجل الإيرادات</span>
+                    </a>
+                    {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('users.index') }}"
+                        class="flex items-center py-3 px-6 text-gray-400 hover:bg-gray-700 hover:text-primary transition-colors {% if 'users.' in request.endpoint %}bg-gray-700 text-primary border-r-4 border-primary{% endif %}">
+                        <i class="fa-solid fa-users-gear ml-3 w-5 text-center"></i>
+                        <span>المستخدمين</span>
+                    </a>
+                    <a href="{{ url_for('settings.index') }}"
+                        class="flex items-center py-3 px-6 text-gray-400 hover:bg-gray-700 hover:text-primary transition-colors {% if 'settings.' in request.endpoint %}bg-gray-700 text-primary border-r-4 border-primary{% endif %}">
+                        <i class="fa-solid fa-gear ml-3 w-5 text-center"></i>
+                        <span>الإعدادات</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="border-t border-gray-700 pt-4 pb-4 mb-6">
+                    <div class="px-6 flex items-center mb-4">
+                        <div
+                            class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold ml-3">
+                            {{ current_user.username[0] | upper }}
+                        </div>
+                        <div>
+                            <div class="text-sm font-medium text-gray-200">{{ current_user.username
+                                }}</div>
+                            <div class="text-xs text-gray-400">
+                                {% if current_user.role == 'admin' %}مدير النظام{% else %}موظف{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <a href="{{ url_for('auth.logout') }}"
+                        class="flex items-center py-2 px-6 text-red-600 hover:bg-red-900/20 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket ml-3 w-5 text-center"></i>
+                        <span>تسجيل الخروج</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col overflow-hidden relative mb-[60px] md:mb-0">
+            <!-- Header (Mobile Only) -->
+            <header class="bg-gray-800 shadow-sm z-10 p-4 flex justify-between items-center md:hidden">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-scissors text-xl text-primary mr-2"></i>
+                    <h1 class="text-lg font-bold text-primary">إبرة وخيط</h1>
+                </div>
+
+                <div class="flex items-center">
+
+                    <div
+                        class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                        {{ current_user.username[0] | upper }}
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-900 p-4 md:p-6 pb-20 md:pb-6">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="mb-4">
+                    {% for category, message in messages %}
+                    <div
+                        class="p-4 mb-2 rounded-lg {% if category == 'success' %}bg-green-100 text-green-700 border border-green-200{% elif category == 'danger' %}bg-red-100 text-red-700 border border-red-200{% else %}bg-blue-100 text-blue-700 border border-blue-200{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+
+        <!-- Bottom Navigation Bar (Mobile Only) -->
+        <div
+            class="md:hidden fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700 shadow-[0_-2px_10px_rgba(0,0,0,0.1)] z-30 flex justify-around items-center h-16 pb-safe safe-area-bottom">
+            <a href="{{ url_for('main.index') }}"
+                class="flex flex-col items-center justify-center w-full h-full text-xs {% if request.endpoint == 'main.index' %}text-primary font-bold{% else %}text-gray-500{% endif %} hover:bg-gray-800">
+                <i class="fa-solid fa-gauge text-lg mb-1"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="{{ url_for('customers.index') }}"
+                class="flex flex-col items-center justify-center w-full h-full text-xs {% if request.endpoint == 'customers.index' %}text-primary font-bold{% else %}text-gray-500{% endif %} hover:bg-gray-800">
+                <i class="fa-solid fa-users text-lg mb-1"></i>
+                <span>الزبائن</span>
+            </a>
+
+            <!-- Center Action Button (Add Order) -->
+            <div class="relative -top-6">
+                <a href="{{ url_for('orders.add') }}"
+                    class="flex items-center justify-center w-14 h-14 rounded-full bg-primary text-white shadow-lg border-4 border-gray-900 transform transition-transform active:scale-95 hover:scale-105">
+                    <i class="fa-solid fa-plus text-2xl"></i>
+                </a>
+            </div>
+
+            <a href="{{ url_for('orders.index') }}"
+                class="flex flex-col items-center justify-center w-full h-full text-xs {% if request.endpoint == 'orders.index' %}text-primary font-bold{% else %}text-gray-500{% endif %} hover:bg-gray-800">
+                <i class="fa-solid fa-tape text-lg mb-1"></i>
+                <span>الطلبات</span>
+            </a>
+            <a href="{{ url_for('sales.index') }}"
+                class="flex flex-col items-center justify-center w-full h-full text-xs {% if 'sales.' in request.endpoint %}text-primary font-bold{% else %}text-gray-500{% endif %} hover:bg-gray-800">
+                <i class="fa-solid fa-cash-register text-lg mb-1"></i>
+                <span>الإيرادات</span>
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <!-- Layout for non-authenticated users (Login page) -->
+    {% block auth_content %}{% endblock %}
+    {% endif %}
+
+</body>
+
+</html>

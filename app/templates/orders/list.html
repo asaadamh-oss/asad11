@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <h3 class="text-gray-200 text-2xl md:text-3xl font-medium self-start md:self-center">طلبات
+            الخياطة</h3>
+        <div class="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+            <form method="GET" action="{{ url_for('orders.index') }}" class="relative w-full md:w-auto">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="بحث برقم الطلب..."
+                    class="w-full md:w-64 py-2 pr-10 pl-4 rounded-full border border-gray-600 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-primary transition-all">
+                <i class="fa-solid fa-search absolute right-3 top-3 text-gray-400"></i>
+            </form>
+            <a href="{{ url_for('orders.add') }}" class="action-button w-full md:w-auto text-center whitespace-nowrap">
+                <i class="fa-solid fa-plus ml-2"></i> طلب جديد
+            </a>
+        </div>
+    </div>
+
+    <!-- Orders Groups -->
+    <div class="space-y-12">
+        {% for label, group_orders, status_code in orders_groups %}
+        {% if group_orders %}
+        <div class="bg-gray-800/50 p-6 rounded-2xl border border-gray-700/50">
+            <h4 class="text-xl font-bold text-gray-200 mb-6 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full 
+                {% if status_code == 'in_progress' %}bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]
+                {% elif status_code == 'ready' %}bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]
+                {% else %}bg-gray-500 shadow-[0_0_10px_rgba(107,114,128,0.5)]{% endif %}"></span>
+                {{ label }}
+                <span class="text-sm font-normal text-gray-400 bg-gray-700 px-2 py-0.5 rounded-full mr-2">{{
+                    group_orders|length }}</span>
+            </h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for order in group_orders %}
+                <div
+                    class="bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow duration-300 overflow-hidden border-t-2 
+                    {% if order.status == 'in_progress' %}border-blue-500{% elif order.status == 'ready' %}border-green-500{% else %}border-gray-500{% endif %}">
+                    <div class="p-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="text-base font-bold text-white mb-0.5">#{{ order.order_number }} - {{
+                                    order.customer.name }}</h4>
+                                <span class="text-xs text-gray-400">
+                                    {{ order.order_type }}
+                                </span>
+                            </div>
+                            <span
+                                class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full 
+                                {% if order.status == 'in_progress' %}bg-blue-100 text-blue-800{% elif order.status == 'ready' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {% if order.status == 'in_progress' %}قيد العمل{% elif order.status == 'ready' %}جاهز{%
+                                else
+                                %}تم التسليم{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="mt-2 space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">السعر:</span>
+                                <span class="font-bold text-gray-200">{{ order.price | int }} د.ع</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">واصل:</span>
+                                <span class="text-green-600">{{ order.deposit | int }} د.ع</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">الباقي:</span>
+                                <span class="text-red-600 font-bold">{{ (order.price - order.deposit) | int }}
+                                    د.ع</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">التسليم:</span>
+                                <span class="text-primary font-medium">{{
+                                    order.expected_delivery_date.strftime('%Y-%m-%d')
+                                    }}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex justify-end space-x-2 space-x-reverse pt-2 border-t border-gray-700">
+                            <a href="{{ url_for('orders.edit', order_id=order.id) }}"
+                                class="text-indigo-600 hover:text-indigo-400 transition-colors text-xs">
+                                <i class="fa-solid fa-edit"></i> تعديل
+                            </a>
+                            <form action="{{ url_for('orders.delete', order_id=order.id) }}" method="POST"
+                                onsubmit="return confirm('هل أنت متأكد؟');" class="inline-block">
+                                <button type="submit"
+                                    class="text-red-400 hover:text-red-300 transition-colors text-sm flex items-center gap-1">
+                                    <i class="fa-solid fa-trash-can"></i> حذف
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+
+        <!-- Empty State -->
+        {% if not orders_groups[0][1] and not orders_groups[1][1] and not orders_groups[2][1] %}
+        <div class="text-center py-16 bg-gray-800 rounded-2xl border border-gray-700 dashed border-2">
+            <i class="fa-solid fa-clipboard-list text-6xl text-gray-600 mb-4"></i>
+            <p class="text-gray-400 text-xl">لا توجد طلبات حالياً.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

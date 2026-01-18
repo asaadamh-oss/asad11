@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <h3 class="text-gray-200 text-2xl md:text-3xl font-medium self-start md:self-center">قائمة
+            الزبائن</h3>
+        <div class="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+            <form method="GET" action="{{ url_for('customers.index') }}" class="relative w-full md:w-auto">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="بحث بالاسم أو الهاتف..."
+                    class="py-2 pr-10 pl-4 rounded-full border border-gray-600 bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-primary w-full md:w-64 transition-all">
+                <i class="fa-solid fa-search absolute right-3 top-3 text-gray-400"></i>
+            </form>
+            <a href="{{ url_for('customers.add') }}"
+                class="action-button w-full md:w-auto text-center whitespace-nowrap">
+                <i class="fa-solid fa-plus ml-2"></i> إضافة زبون
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 shadow-md rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full whitespace-nowrap">
+                <thead>
+                    <tr class="text-left font-bold bg-gray-700 text-gray-300">
+                        <th class="px-6 py-3 text-right">#</th>
+                        <th class="px-6 py-3 text-right">الاسم</th>
+                        <th class="px-6 py-3 text-right">رقم الهاتف</th>
+                        <th class="px-6 py-3 text-right">المقاسات</th>
+                        <th class="px-6 py-3 text-center">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-700">
+                    {% for customer in customers %}
+                    <tr class="hover:bg-gray-700 transition-colors">
+                        <td class="px-6 py-4 text-gray-300">{{ loop.index }}</td>
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-white">{{ customer.name }}</div>
+                            <div class="text-sm text-gray-400">{{ customer.address }}</div>
+                        </td>
+                        <td class="px-6 py-4 text-gray-300">{{ customer.phone }}</td>
+                        <td class="px-6 py-4 text-gray-400 max-w-xs truncate"
+                            title="{{ customer.measurements_display }}">
+                            {{ customer.measurements_display }}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex justify-center space-x-2 space-x-reverse">
+                                <a href="{{ url_for('customers.edit', customer_id=customer.id) }}"
+                                    class="text-indigo-400 hover:text-indigo-200" title="تعديل">
+                                    <i class="fa-solid fa-edit"></i>
+                                </a>
+                                {% if current_user.role == 'admin' %}
+                                <form action="{{ url_for('customers.delete', customer_id=customer.id) }}" method="POST"
+                                    class="inline" onsubmit="return confirm('هل أنت متأكد من الحذف؟');">
+                                    <button type="submit" class="text-red-400 hover:text-red-200" title="حذف">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="#" class="text-green-400 hover:text-green-200" title="طلب جديد">
+                                    <i class="fa-solid fa-tape"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-10 text-center text-gray-400">
+                            لا يوجد زبائن حالياً.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

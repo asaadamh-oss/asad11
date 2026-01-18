@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <h3 class="text-gray-200 text-2xl md:text-3xl font-medium text-center md:text-right">سجل
+            الإيرادات (الطلبات المسلمة)</h3>
+        <div class="bg-gray-800 rounded-lg shadow px-4 py-2 flex items-center w-full md:w-auto justify-center">
+            <span class="text-gray-400 ml-2">إجمالي الإيرادات:</span>
+            <span class="text-2xl font-bold text-green-400">{{ total_revenue }} د.ع</span>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 shadow-md rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full whitespace-nowrap">
+                <thead>
+                    <tr class="text-left font-bold bg-gray-700 text-gray-300">
+                        <th class="px-6 py-3 text-right">رقم الطلب</th>
+                        <th class="px-6 py-3 text-right">الزبون</th>
+                        <th class="px-6 py-3 text-right">نوع العمل</th>
+                        <th class="px-6 py-3 text-right">تاريخ التسليم</th>
+                        <th class="px-6 py-3 text-right">المبلغ الكلي</th>
+                        <th class="px-6 py-3 text-right">الحالة</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-700">
+                    {% for order in orders %}
+                    <tr class="hover:bg-gray-700 transition-colors">
+                        <td class="px-6 py-4 text-gray-300">#{{ order.id }}</td>
+                        <td class="px-6 py-4 text-gray-300">{{ order.customer.name }}</td>
+                        <td class="px-6 py-4 text-gray-300">
+                            {{ order.order_type }}
+                            <span class="text-xs text-gray-500 block">({{ order.fabric_type }} - {{
+                                order.fabric_quantity }}م)</span>
+                        </td>
+                        <td class="px-6 py-4 text-gray-300">{{
+                            order.actual_delivery_date.strftime('%Y-%m-%d') if order.actual_delivery_date else '-' }}
+                        </td>
+                        <td class="px-6 py-4 font-bold text-green-400">{{ order.price | int }} د.ع
+                        </td>
+                        <td class="px-6 py-4">
+                            <span
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-900 text-green-200">
+                                مكتمل
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-10 text-center text-gray-400">
+                            لا توجد طلبات مسلمة حتى الآن.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block auth_content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full bg-gray-800 p-8 rounded-xl shadow-lg">
+        <!-- Logo -->
+        <div class="mx-auto flex items-center justify-center">
+            <img src="{{ url_for('static', filename='img/scissors_logo.png') }}" alt="شعار النظام" class="h-48 w-auto">
+        </div>
+
+        <!-- Title -->
+        <h2 class="mt-4 text-center text-3xl font-extrabold text-white">
+            إبرة وخيط
+        </h2>
+        <p class="mt-2 text-center text-sm text-gray-400">
+            تسجيل الدخول للنظام
+        </p>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mt-4">
+            {% for category, message in messages %}
+            <div
+                class="p-4 rounded-lg text-sm {% if category == 'success' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Login Form -->
+        <form class="mt-8 space-y-6" method="POST" action="">
+            {{ form.hidden_tag() }}
+            <div class="space-y-4">
+                <!-- Username Field -->
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-300 mb-1">اسم
+                        المستخدم</label>
+                    {% if form.username.errors %}
+                    {{ form.username(class="appearance-none rounded-md relative block w-full px-3 py-2 border
+                    border-red-500 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary
+                    focus:border-primary focus:z-10 sm:text-sm bg-gray-700 text-white") }}
+                    <div class="text-red-500 text-xs mt-1">
+                        {% for error in form.username.errors %}
+                        <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    {{ form.username(class="appearance-none rounded-md relative block w-full px-3 py-2 border
+                    placeholder-gray-500 focus:outline-none focus:ring-primary
+                    focus:border-primary focus:z-10 sm:text-sm bg-gray-700 border-gray-600 text-white")
+                    }}
+                    {% endif %}
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-300 mb-1">كلمة
+                        المرور</label>
+                    {% if form.password.errors %}
+                    {{ form.password(class="appearance-none rounded-md relative block w-full px-3 py-2 border
+                    border-red-500 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary
+                    focus:border-primary focus:z-10 sm:text-sm bg-gray-700 text-white") }}
+                    <div class="text-red-500 text-xs mt-1">
+                        {% for error in form.password.errors %}
+                        <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    {{ form.password(class="appearance-none rounded-md relative block w-full px-3 py-2 border
+                    placeholder-gray-500 focus:outline-none focus:ring-primary
+                    focus:border-primary focus:z-10 sm:text-sm bg-gray-700 border-gray-600 text-white")
+                    }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Remember Me -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    {{ form.remember(class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded") }}
+                    <label for="remember" class="mr-2 block text-sm text-gray-300">
+                        تذكرني
+                    </label>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div>
+                <button type="submit" class="custom-button w-full flex justify-center">
+                    <span class="button-content">
+                        <span class="button-text">تسجيل الدخول</span>
+                        <span class="button-icon"><i class="fa-solid fa-right-to-bracket"></i></span>
+                    </span>
+                    <span class="button-background"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

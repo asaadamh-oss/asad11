@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <h3 class="text-gray-200 text-3xl font-medium">لوحة التحكم</h3>
+
+    <div class="mt-4">
+        <div class="flex flex-wrap -mx-6">
+            <!-- Card 1 -->
+            <div class="w-full px-6 sm:w-1/2 xl:w-1/4">
+                <div class="flex items-center px-5 py-6 shadow-sm rounded-md bg-gray-800">
+                    <div class="p-3 rounded-full bg-indigo-600 bg-opacity-75 text-white">
+                        <i class="fa-solid fa-users text-2xl"></i>
+                    </div>
+                    <div class="mx-5">
+                        <h4 class="text-2xl font-semibold text-gray-200">{{ customers_count }}</h4>
+                        <div class="text-gray-400">الزبائن</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="w-full px-6 sm:w-1/2 xl:w-1/4 mt-4 sm:mt-0">
+                <div class="flex items-center px-5 py-6 shadow-sm rounded-md bg-gray-800">
+                    <div class="p-3 rounded-full bg-orange-600 bg-opacity-75 text-white">
+                        <i class="fa-solid fa-clock text-2xl"></i>
+                    </div>
+                    <div class="mx-5">
+                        <h4 class="text-2xl font-semibold text-gray-200">{{ pending_orders }}</h4>
+                        <div class="text-gray-400">طلبات قيد العمل</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="w-full px-6 sm:w-1/2 xl:w-1/4 mt-4 xl:mt-0">
+                <div class="flex items-center px-5 py-6 shadow-sm rounded-md bg-gray-800">
+                    <div class="p-3 rounded-full bg-green-600 bg-opacity-75 text-white">
+                        <i class="fa-solid fa-check text-2xl"></i>
+                    </div>
+                    <div class="mx-5">
+                        <h4 class="text-2xl font-semibold text-gray-200">{{ completed_orders }}</h4>
+                        <div class="text-gray-400">طلبات جاهزة</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="w-full px-6 sm:w-1/2 xl:w-1/4 mt-4 xl:mt-0">
+                <div class="flex items-center px-5 py-6 shadow-sm rounded-md bg-gray-800">
+                    <div class="p-3 rounded-full bg-pink-600 bg-opacity-75 text-white">
+                        <i class="fa-solid fa-receipt text-2xl"></i>
+                    </div>
+                    <div class="mx-5">
+                        <h4 class="text-2xl font-semibold text-gray-200">{{ sales_count }}</h4>
+                        <div class="text-gray-400">عمليات البيع</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Sales Chart -->
+        <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+            <h4 class="text-xl font-bold text-gray-200 mb-4">المبيعات (آخر 7 أيام)</h4>
+            <canvas id="salesChart"></canvas>
+        </div>
+
+        <!-- Orders Status Chart -->
+        <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+            <h4 class="text-xl font-bold text-gray-200 mb-4">حالة الطلبات</h4>
+            <div class="relative h-64">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN & Config -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_data.sales_labels | tojson }},
+        datasets: [{
+            label: 'المبيعات (د.ع)',
+            data: {{ chart_data.sales_values | tojson }},
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        tension: 0.4,
+        fill: true
+                }]
+            },
+        options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: '#9ca3af', font: { family: 'Cairo' } } }
+        },
+        scales: {
+            y: {
+                grid: { color: '#374151' },
+                ticks: { color: '#9ca3af', font: { family: 'Cairo' } }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { color: '#9ca3af', font: { family: 'Cairo' } }
+            }
+        }
+    }
+        });
+
+    // Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ chart_data.status_labels | tojson }},
+        datasets: [{
+            data: {{ chart_data.status_values | tojson }},
+        backgroundColor: ['#3b82f6', '#22c55e', '#6b7280'], // Blue (In Progress), Green (Ready), Gray (Delivered)
+        borderWidth: 0
+                }]
+            },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { color: '#9ca3af', font: { family: 'Cairo' } }
+            }
+        }
+    }
+        });
+    });
+</script>
+
+
+{% endblock %}

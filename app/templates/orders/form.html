@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6 items-stretch justify-center">
+        <!-- Right Side: Order Form -->
+        <div class="w-full lg:w-7/12 bg-gray-800 p-8 rounded-lg shadow-md order-1">
+            <h2 class="text-2xl font-bold mb-6 text-white">{{ legend }}</h2>
+
+            <form method="POST" action="">
+                {{ form.hidden_tag() }}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Customer Selection -->
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">الزبون</label>
+                        {% if form.customer_id.errors %}
+                        {{ form.customer_id(class="w-full px-4 py-2 border border-red-500 rounded-md focus:outline-none
+                        focus:ring-2 focus:ring-primary bg-gray-700 text-white") }}
+                        <div class="text-red-500 text-sm mt-1">{% for error in form.customer_id.errors %}{{ error }}{%
+                            endfor %}</div>
+                        {% else %}
+                        {{ form.customer_id(class="w-full px-4 py-2 border rounded-md focus:outline-none
+                        focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600 text-white", id="customer_id") }}
+                        {% endif %}
+                    </div>
+
+                    <!-- Order Type & Status -->
+                    <div class="col-span-1">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">نوع الخياطة</label>
+                        {% if form.order_type.errors %}
+                        {{ form.order_type(class="w-full px-4 py-2 border border-red-500 rounded-md focus:outline-none
+                        focus:ring-2 focus:ring-primary bg-gray-700 text-white") }}
+                        <div class="text-red-500 text-sm mt-1">{% for error in form.order_type.errors %}{{ error }}{%
+                            endfor
+                            %}</div>
+                        {% else %}
+                        {{ form.order_type(class="w-full px-4 py-2 border rounded-md focus:outline-none
+                        focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600 text-white") }}
+                        {% endif %}
+                    </div>
+                    <div class="col-span-1">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">الحالة</label>
+                        {{ form.status(class="w-full px-4 py-2 border rounded-md focus:outline-none
+                        focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600 text-white") }}
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">تاريخ
+                                الاستلام</label>
+                            {% if form.receive_date.errors %}
+                            {{ form.receive_date(type="date", class="w-full px-4 py-2 border border-red-500 rounded-md
+                            focus:outline-none focus:ring-2 focus:ring-primary bg-gray-700 text-white") }}
+                            <div class="text-red-500 text-sm mt-1">{% for error in form.receive_date.errors %}{{ error
+                                }}{%
+                                endfor %}</div>
+                            {% else %}
+                            {{ form.receive_date(type="date", class="w-full px-4 py-2 border rounded-md
+                            focus:outline-none focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600
+                            text-white") }}
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">تاريخ التسليم
+                                المتوقع</label>
+                            {% if form.expected_delivery_date.errors %}
+                            {{ form.expected_delivery_date(type="date", class="w-full px-4 py-2 border border-red-500
+                            rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-gray-700 text-white")
+                            }}
+                            <div class="text-red-500 text-sm mt-1">{% for error in form.expected_delivery_date.errors
+                                %}{{
+                                error }}{% endfor %}</div>
+                            {% else %}
+                            {{ form.expected_delivery_date(type="date", class="w-full px-4 py-2 border
+                            rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-gray-700
+                            border-gray-600 text-white") }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Fabric Details -->
+                    <div class="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">نوع
+                                القماش</label>
+                            {% if form.fabric_type.errors %}
+                            {{ form.fabric_type(class="w-full px-4 py-2 border border-red-500 rounded-md
+                            focus:outline-none
+                            focus:ring-2 focus:ring-primary bg-gray-700 text-white") }}
+                            <div class="text-red-500 text-sm mt-1">{% for error in form.fabric_type.errors %}{{ error
+                                }}{%
+                                endfor %}</div>
+                            {% else %}
+                            {{ form.fabric_type(class="w-full px-4 py-2 border rounded-md focus:outline-none
+                            focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600 text-white") }}
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">كمية القماش
+                                (متر)</label>
+                            {% if form.fabric_quantity.errors %}
+                            {{ form.fabric_quantity(class="w-full px-4 py-2 border border-red-500 rounded-md
+                            focus:outline-none focus:ring-2 focus:ring-primary bg-gray-700 text-white") }}
+                            <div class="text-red-500 text-sm mt-1">{% for error in form.fabric_quantity.errors %}{{
+                                error
+                                }}{% endfor %}</div>
+                            {% else %}
+                            {{ form.fabric_quantity(class="w-full px-4 py-2 border rounded-md
+                            focus:outline-none focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600
+                            text-white") }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Financials -->
+                    <div class="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="col-span-1">
+                            <label class="block text-sm font-medium text-gray-300 mb-1">السعر
+                                الكلي</label>
+                            {% if form.price.errors %}
+                            {{ form.price(class="w-full px-4 py-2 border border-red-500 rounded-md focus:outline-none
+                            focus:ring-2 focus:ring-primary bg-gray-700 text-white") }}
+                            <div class="text-red-500 text-sm mt-1">{% for error in form.price.errors %}{{ error }}{%
+                                endfor
+                                %}</div>
+                            {% else %}
+                            {{ form.price(class="w-full px-4 py-2 border rounded-md focus:outline-none
+                            focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600 text-white") }}
+                            {% endif %}
+                        </div>
+                        <div class="col-span-1">
+                            <label class="block text-sm font-medium text-gray-300 mb-1">الواصل
+                                (مقدم)</label>
+                            {% if form.deposit.errors %}
+                            {{ form.deposit(class="w-full px-4 py-2 border border-red-500 rounded-md focus:outline-none
+                            focus:ring-2 focus:ring-primary bg-gray-700 text-white") }}
+                            <div class="text-red-500 text-sm mt-1">{% for error in form.deposit.errors %}{{ error }}{%
+                                endfor %}</div>
+                            {% else %}
+                            {{ form.deposit(class="w-full px-4 py-2 border rounded-md focus:outline-none
+                            focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600 text-white") }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">ملاحظات</label>
+                        {{ form.notes(rows=3, class="w-full px-4 py-2 border rounded-md focus:outline-none
+                        focus:ring-2 focus:ring-primary bg-gray-700 border-gray-600 text-white") }}
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end gap-6">
+                    <a href="{{ url_for('orders.index') }}"
+                        class="custom-button cancel no-underline flex items-center justify-center">
+                        <span class="button-content">
+                            <span class="button-text">إلغاء</span>
+                            <span class="button-icon"><i class="fa-solid fa-xmark"></i></span>
+                        </span>
+                        <span class="button-background"></span>
+                    </a>
+                    <button type="submit" class="custom-button">
+                        <span class="button-content">
+                            <span class="button-text">حفظ</span>
+                            <span class="button-icon"><i class="fa-solid fa-check"></i></span>
+                        </span>
+                        <span class="button-background"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Left Side: Measurement Guide (Display Only) -->
+        <div class="w-full lg:w-5/12 order-2 flex flex-col">
+            <div
+                class="bg-gray-800 p-4 rounded-lg shadow-md border-2 border-indigo-900/50 flex flex-col justify-center items-center relative h-full">
+                <div
+                    class="text-center mb-6 font-bold text-indigo-300 text-xl border-b border-indigo-900/50 pb-2 w-full">
+                    دليل القياس
+                </div>
+
+                <div class="relative w-full max-w-sm flex-grow flex items-center justify-center">
+                    <img src="{{ url_for('static', filename='images/body_guide.png') }}" alt="Body Guide"
+                        class="w-full rounded-lg opacity-80">
+
+                    <!-- Measurement Values Overlay -->
+                    <!-- Length -->
+                    <!-- Length -->
+                    <div
+                        class="absolute top-[10%] right-[-5%] bg-gray-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-red-500/50 shadow-lg transition-all duration-300 hover:scale-110 flex items-center gap-3 min-w-[140px] justify-between z-10">
+                        <span class="text-gray-300 text-sm font-bold pl-1">الطول:</span>
+                        <span class="text-white font-extrabold text-xl" id="val-length">--</span>
+                    </div>
+
+                    <!-- Shoulder -->
+                    <div
+                        class="absolute top-[23%] right-[-5%] bg-gray-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-yellow-400/50 shadow-lg transition-all duration-300 hover:scale-110 flex items-center gap-3 min-w-[140px] justify-between z-10">
+                        <span class="text-gray-300 text-sm font-bold pl-1">الكتف:</span>
+                        <span class="text-white font-extrabold text-xl" id="val-shoulder">--</span>
+                    </div>
+
+                    <!-- Neck -->
+                    <div
+                        class="absolute top-[36%] right-[-5%] bg-gray-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-yellow-400/50 shadow-lg transition-all duration-300 hover:scale-110 flex items-center gap-3 min-w-[140px] justify-between z-10">
+                        <span class="text-gray-300 text-sm font-bold pl-1">الياخة:</span>
+                        <span class="text-white font-extrabold text-xl" id="val-neck">--</span>
+                    </div>
+
+                    <!-- Chest -->
+                    <div
+                        class="absolute top-[49%] right-[-5%] bg-gray-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-yellow-400/50 shadow-lg transition-all duration-300 hover:scale-110 flex items-center gap-3 min-w-[140px] justify-between z-10">
+                        <span class="text-gray-300 text-sm font-bold pl-1">الصدر:</span>
+                        <span class="text-white font-extrabold text-xl" id="val-chest">--</span>
+                    </div>
+
+                    <!-- Sleeve -->
+                    <div
+                        class="absolute top-[62%] right-[-5%] bg-gray-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-yellow-400/50 shadow-lg transition-all duration-300 hover:scale-110 flex items-center gap-3 min-w-[140px] justify-between z-10">
+                        <span class="text-gray-300 text-sm font-bold pl-1">الردن:</span>
+                        <span class="text-white font-extrabold text-xl" id="val-sleeve">--</span>
+                    </div>
+
+                    <!-- Waist -->
+                    <div
+                        class="absolute top-[75%] right-[-5%] bg-gray-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-yellow-400/50 shadow-lg transition-all duration-300 hover:scale-110 flex items-center gap-3 min-w-[140px] justify-between z-10">
+                        <span class="text-gray-300 text-sm font-bold pl-1">الخصر:</span>
+                        <span class="text-white font-extrabold text-xl" id="val-waist">--</span>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 text-center text-sm text-gray-400">
+                    <p id="customer-name-display"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let select;
+            const selectEl = document.getElementById('customer_id');
+
+            // Function to update measurements on the guide
+            function updateMeasurements(customerId) {
+                if (!customerId) return;
+
+                fetch(`/customers/get_details/${customerId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        // Update Name Display
+                        const nameDisp = document.getElementById('customer-name-display');
+                        if (nameDisp) nameDisp.innerText = data.name;
+
+                        // Update Measurement Values
+                        const m = data.measurements;
+
+                        document.getElementById('val-length').innerText = m['الطول'] || '--';
+                        document.getElementById('val-shoulder').innerText = m['الكتف'] || '--';
+                        document.getElementById('val-sleeve').innerText = m['الردن'] || '--';
+                        document.getElementById('val-chest').innerText = m['الصدر'] || '--';
+                        document.getElementById('val-waist').innerText = m['الخصر'] || '--';
+                        document.getElementById('val-neck').innerText = m['الياخة'] || '--';
+                    })
+                    .catch(err => console.error('Error fetching details:', err));
+            }
+
+            if (selectEl) {
+                select = new TomSelect("#customer_id", {
+                    create: false,
+                    sortField: {
+                        field: "text",
+                        direction: "asc"
+                    },
+                    placeholder: 'اختر الزبون...',
+                    plugins: ['dropdown_input'],
+                    onChange: function (value) {
+                        updateMeasurements(value);
+                    }
+                });
+
+                // If there's an initial value (e.g. edit mode), fetch details
+                if (selectEl.value) {
+                    updateMeasurements(selectEl.value);
+                }
+            }
+        });
+    </script>
+    {% endblock %}
